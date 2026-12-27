@@ -134,11 +134,6 @@ jobs:
           javap -p -c -cp "$MC" net.minecraft.client.renderer.entity.EndCrystalRenderer 2>&1 | sed -n '/static {}/,$p' | head -20
           echo "########## crystal model: what drives spin and bob ##########"
           javap -p -c -cp "$MC" net.minecraft.client.model.object.crystal.EndCrystalModel 2>&1 | sed -n '/setupAnim/,/return/p' | head -80
-          echo "########## who calls TextureContents.load ##########"
-          for c in $(unzip -l "$MC" 'net/minecraft/client/renderer/texture/*.class' | awk '{print $4}' | grep '\.class$'); do
-            n=${c%.class}; n=${n//\//.}
-            javap -p -c -cp "$MC" "$n" 2>/dev/null | grep -q "TextureContents.load" && echo "  $n"
-          done
 
   smoke-test:
     name: Launch the game for real
@@ -219,7 +214,8 @@ jobs:
           if [ -z "$OUT" ]; then echo "(no .mixin.out - export did not run)"; else
             for cls in net/minecraft/client/renderer/entity/EndCrystalRenderer \
                        net/minecraft/client/renderer/texture/SpriteContents \
-                       net/minecraft/client/particle/ParticleEngine; do
+                       net/minecraft/client/particle/ParticleEngine \
+                       net/minecraft/client/renderer/texture/TextureContents; do
               f="$OUT/class/$cls.class"
               if [ -f "$f" ]; then
                 hooks=$(javap -p -c "$f" 2>/dev/null | grep -oE 'potatopvp\$[A-Za-z]+' | sort -u | tr '\n' ' ')
