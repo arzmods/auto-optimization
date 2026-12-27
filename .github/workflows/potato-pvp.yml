@@ -92,7 +92,7 @@ jobs:
       - name: Every Minecraft symbol the mod uses, checked against the real jar
         working-directory: potato-pvp/neoforge
         run: |
-          gradle -q apiJars --no-daemon > /dev/null 2>&1 || true
+          gradle -q apiJars --no-daemon 2>&1 | tail -5 || true
           MC=$(find build/moddev/artifacts -name 'minecraft-patched-*.jar' 2>/dev/null | head -1)
           echo "MC jar: ${MC:-none}"
           [ -n "$MC" ] || { echo "no minecraft jar, nothing to check"; exit 0; }
