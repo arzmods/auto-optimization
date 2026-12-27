@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 env:
-  MINECRAFT_VERSION: "26.3"
+  MINECRAFT_VERSION: "26.4"
   # fabric-loom 1.18.x requires a Gradle with plugin api-version >= 9.7.0
   GRADLE_VERSION: "current"
 
@@ -89,35 +89,46 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      - name: Last unknown - how a standalone texture is loaded
+      - name: Every Minecraft symbol the mod uses, checked against the real jar
         working-directory: potato-pvp/neoforge
         run: |
           gradle -q apiJars --no-daemon > /dev/null 2>&1 || true
+          MC=$(find build/moddev/artifacts -name 'minecraft-patched-*.jar' 2>/dev/null | head -1)
+          echo "MC jar: ${MC:-none}"
+          [ -n "$MC" ] || { echo "no minecraft jar, nothing to check"; exit 0; }
 
-          echo "=== texture contents classes ==="
-          gradle -q apiClasses --no-daemon \
-            -PclassContains=texturecontents 2>/dev/null | grep '^API|' || true
+          sig(){ echo "== $1"; javap -p -cp "$MC" "$1" 2>&1 | grep -E "$2" || echo "   (no match - CHECK)"; }
+          sig net.minecraft.client.renderer.texture.SpriteContents '<init>|SpriteContents\(|increaseMipLevel|uploadFirstFrame|isAnimated|Identifier name|int width|int height|NativeImage'
+          sig net.minecraft.client.particle.ParticleEngine 'createParticle|void add\('
+          sig com.mojang.blaze3d.platform.NativeImage 'Pixel\(|getWidth|getHeight'
+          sig net.minecraft.client.renderer.texture.SimpleTexture 'SimpleTexture\(|apply|resourceId|loadContents'
+          sig net.minecraft.client.renderer.texture.TextureContents 'image\(\)'
+          sig net.minecraft.client.gui.components.CycleButton 'builder'
+          sig 'net.minecraft.client.gui.components.CycleButton$Builder' 'withValues\(java.lang.Object|create\(int, int, int, int, .*OnValueChange'
+          sig net.minecraft.client.gui.screens.Screen 'addRenderableWidget|void onClose|isPauseScreen|void init\('
+          sig net.minecraft.client.Minecraft 'setScreenAndShow|reloadResourcePacks|getInstance|Options options'
+          sig net.minecraft.client.Options 'particles\(|mipmapLevels|ambientOcclusion|bobView|entityShadows|glintSpeed|glintStrength|screenEffectScale|fovEffectScale|damageTiltStrength|void save'
+          sig net.minecraft.client.KeyMapping 'KeyMapping\(java.lang.String, int, net|consumeClick'
+          sig 'net.minecraft.client.KeyMapping$Category' 'register|Category\('
+          sig com.mojang.blaze3d.platform.InputConstants 'KEY_Z'
+          sig net.minecraft.client.renderer.entity.EntityRenderer 'extractRenderState'
+          sig net.minecraft.client.renderer.entity.state.EntityRenderState 'ageInTicks|entityType'
+          sig net.minecraft.server.level.ParticleStatus 'MINIMAL|DECREASED'
+          sig net.minecraft.resources.Identifier 'fromNamespaceAndPath|getPath'
+          sig net.minecraft.core.registries.BuiltInRegistries 'PARTICLE_TYPE'
+          sig net.minecraft.client.gui.components.Button 'builder'
+          sig net.minecraft.network.chat.CommonComponents 'GUI_DONE'
 
-          echo "=== SimpleTexture, every method and field ==="
-          gradle -q apiMethods --no-daemon -PshowFields \
-            -PtypeNames=net.minecraft.client.renderer.texture.SimpleTexture 2>/dev/null \
-            | grep '^API|' || true
+          echo
+          echo "########## how the crystal actually moves ##########"
+          javap -p -c -cp "$MC" net.minecraft.client.renderer.entity.EndCrystalRenderer 2>&1 | head -260
+          echo "########## crystal render state ##########"
+          javap -p -c -cp "$MC" net.minecraft.client.renderer.entity.state.EndCrystalRenderState 2>&1 | head -60
+          echo "########## key category: where its label comes from ##########"
+          javap -p -c -cp "$MC" 'net.minecraft.client.KeyMapping$Category' 2>&1 | head -120
+          echo "########## standalone texture ##########"
+          javap -p -c -cp "$MC" net.minecraft.client.renderer.texture.SimpleTexture 2>&1 | head -90
 
-          echo "=== TextureContents ==="
-          gradle -q apiMethods --no-daemon -PshowFields \
-            -PtypeNames=net.minecraft.client.renderer.texture.TextureContents 2>/dev/null \
-            | grep '^API|' || true
-
-          echo "=== NativeImage pixel accessors (confirm) ==="
-          gradle -q apiMethods --no-daemon \
-            -PtypeNames=com.mojang.blaze3d.platform.NativeImage 2>/dev/null | grep '^API|' \
-            | grep -iE '====|MISSING|pixel|color|rgba|abgr' || true
-
-  # Actually launches Minecraft with the mod in it, headless, and reads back
-  # what the mod says it did. This cannot see the screen, but it proves whether
-  # the game boots, whether the mixins attach, and - the question that has cost
-  # the most time - whether the texture reduction actually runs and on how many
-  # sprites. Never fails the build; it is here to report, not to gate.
   smoke-test:
     name: Launch the game for real
     runs-on: ubuntu-latest
