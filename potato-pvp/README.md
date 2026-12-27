@@ -75,7 +75,7 @@ a filter drawn over the top.
 
 ## Installing
 
-1. Install Fabric or NeoForge for Minecraft 26.3
+1. Install Fabric or NeoForge for Minecraft 26.4
 2. On **Fabric**, also put **Fabric API** in your mods folder
 3. Drop the Potato PvP jar in `mods`
 

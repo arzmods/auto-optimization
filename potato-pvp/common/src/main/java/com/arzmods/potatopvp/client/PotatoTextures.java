@@ -34,8 +34,13 @@ public final class PotatoTextures {
     /** Sprite name prefixes we are willing to flatten. */
     private static final String[] AFFECTED_PREFIXES = { "block/", "particle/" };
 
-    /** Matches the end crystal's texture, which lives outside any atlas. */
-    private static final String END_CRYSTAL = "end_crystal";
+    /**
+     * Matches the end crystal's entity texture, textures/entity/end_crystal/...,
+     * which lives outside any atlas. Deliberately not just "end_crystal": that
+     * also matches item/end_crystal, the icon in your hotbar, and items are
+     * never touched.
+     */
+    private static final String END_CRYSTAL = "entity/end_crystal";
 
     /**
      * NativeImage's pixel accessors have been renamed more than once across

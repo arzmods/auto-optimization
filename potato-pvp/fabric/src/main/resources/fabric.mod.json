@@ -8,7 +8,7 @@
     "arzmods"
   ],
   "contact": {
-    "sources": "https://github.com/arzmods/auto-optimization/tree/main/potato-pvp",
+    "sources": "https://github.com/arzmods/auto-optimization/tree/claude/serene-volta-nurksz/potato-pvp",
     "issues": "https://github.com/arzmods/auto-optimization/issues"
   },
   "license": "MIT",
@@ -22,9 +22,9 @@
     "potatopvp.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
+    "fabricloader": ">=0.20.0",
     "fabric-api": "*",
-    "minecraft": "~26.3",
+    "minecraft": "~26.4",
     "java": ">=25"
   }
 }
