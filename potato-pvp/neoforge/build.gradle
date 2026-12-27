@@ -34,6 +34,10 @@ neoForge {
     runs {
         client {
             client()
+            // Writes every class Mixin transforms to run/.mixin.out, so the
+            // smoke test can disassemble them and check this mod's code is
+            // really inside - proof a hook attached, not an inference.
+            systemProperty 'mixin.debug.export', 'true'
         }
     }
 }

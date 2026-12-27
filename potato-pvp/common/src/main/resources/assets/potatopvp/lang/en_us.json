@@ -1,9 +1,8 @@
 {
-  "key.categories.potatopvp": "Potato PvP",
+  "key.category.potatopvp.main": "Potato PvP",
   "key.potatopvp.open_menu": "Open Potato PvP settings",
 
   "potatopvp.screen.title": "Potato PvP",
-  "potatopvp.screen.subtitle": "Lower is faster. Changes apply when you press Done.",
 
   "potatopvp.option.particles": "Particles",
   "potatopvp.option.textures": "Textures",
