@@ -59,9 +59,12 @@ java {
 processResources {
 	inputs.property "version", project.version
 	inputs.property "java_version", java_version
+	inputs.property "minecraft_range", minecraft_range
 
+	// minecraft_range keeps a jar off Minecraft versions it was not built for, so a
+	// player on the wrong version gets Fabric's clear message instead of a crash.
 	filesMatching("fabric.mod.json") {
-		expand "version": project.version, "java_version": java_version
+		expand "version": project.version, "java_version": java_version, "minecraft_range": minecraft_range
 	}
 }
 

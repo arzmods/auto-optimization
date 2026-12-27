@@ -41,7 +41,7 @@ SHARED="$(sed -n '/^# Shared across every target/,$p' "$ROOT/gradle.properties")
 } > "$ROOT/gradle.properties"
 
 echo "Now targeting Minecraft $TARGET:"
-grep -E "^(minecraft_version|java_version|fabric_api_version)=" \
+grep -E "^(minecraft_version|minecraft_range|java_version|fabric_api_version)=" \
     "$ROOT/gradle.properties" | sed 's/^/  /'
 echo
 echo "Build with:  ./gradlew build      (output in build/libs/)"

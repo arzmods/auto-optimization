@@ -10,7 +10,7 @@ Simple Voice Chat, as usual. Other players only need Simple Voice Chat to hear i
 
 | | |
 |---|---|
-| **Fabric** | 26.3 · 1.20.1 (needs Fabric API) |
+| **Fabric** | 26.4 (also 26.4.1) · 26.3 · 1.20.1 (needs Fabric API) |
 | **NeoForge** | 26.3 (NeoForge does not exist for 1.20.1) |
 | **Required mod** | **Simple Voice Chat**, on your game *and* the server |
 
@@ -38,7 +38,7 @@ The key can be changed under Options > Controls > Key Binds > Miscellaneous.
 
 ```bash
 # Fabric
-tools/set_version.sh 26.3      # or 1.20.1
+tools/set_version.sh 26.4      # or 26.3, 1.20.1
 ./gradlew build                # jar lands in build/libs/
 
 # NeoForge (26.3 only)
