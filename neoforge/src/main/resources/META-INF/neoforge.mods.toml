@@ -20,7 +20,7 @@ side = "CLIENT"
 [[dependencies.soundboardmc]]
 modId = "minecraft"
 type = "required"
-versionRange = "[${minecraft_version},26.4)"
+versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "CLIENT"
 

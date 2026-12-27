@@ -7,8 +7,12 @@ plugins {
 def shared = new Properties()
 file("../gradle.properties").withInputStream { shared.load(it) }
 
+// Minecraft and NeoForge versions for the chosen target (gradle.properties, or -Ptarget=26.3).
+def target = new Properties()
+file("versions/${project.property('target')}.properties").withInputStream { target.load(it) }
+
 base.archivesName = "soundboardmc-neoforge"
-version = "${shared.mod_version}+${minecraft_version}"
+version = "${shared.mod_version}+${target.minecraft_version}"
 group = shared.maven_group
 
 repositories {
@@ -16,7 +20,7 @@ repositories {
 }
 
 neoForge {
-	version = neoforge_version
+	version = target.neoforge_version
 	runs {
 		client {
 			client()
@@ -47,7 +51,7 @@ sourceSets.main {
 	}
 }
 
-def javaTarget = Integer.parseInt(java_version)
+def javaTarget = Integer.parseInt(target.java_version)
 
 java {
 	toolchain.languageVersion = JavaLanguageVersion.of(javaTarget)
@@ -58,7 +62,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
-	def props = [version: project.version, minecraft_version: minecraft_version, neoforge_version: neoforge_version]
+	def props = [version: project.version, minecraft_range: target.minecraft_range, neoforge_version: target.neoforge_version]
 	inputs.properties props
 	filesMatching("META-INF/neoforge.mods.toml") {
 		expand props

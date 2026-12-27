@@ -11,7 +11,7 @@ Simple Voice Chat, as usual. Other players only need Simple Voice Chat to hear i
 | | |
 |---|---|
 | **Fabric** | 26.4 (also 26.4.1) · 26.3 · 1.20.1 (needs Fabric API) |
-| **NeoForge** | 26.3 (NeoForge does not exist for 1.20.1) |
+| **NeoForge** | 26.4 (also 26.4.1; NeoForge 26.4 is still beta) · 26.3. NeoForge does not exist for 1.20.1 |
 | **Required mod** | **Simple Voice Chat**, on your game *and* the server |
 
 ## Using it
@@ -41,7 +41,7 @@ The key can be changed under Options > Controls > Key Binds > Miscellaneous.
 tools/set_version.sh 26.4      # or 26.3, 1.20.1
 ./gradlew build                # jar lands in build/libs/
 
-# NeoForge (26.3 only)
+# NeoForge (26.4 by default; -Ptarget=26.3 for 26.3)
 ./gradlew -p neoforge build    # jar lands in neoforge/build/libs/
 
 tools/run_tests.sh             # audio conversion tests, no Minecraft needed
