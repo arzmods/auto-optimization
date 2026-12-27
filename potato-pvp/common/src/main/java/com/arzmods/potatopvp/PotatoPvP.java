@@ -16,6 +16,7 @@ public final class PotatoPvP {
     /** Called by both loaders once the config folder is known. */
     public static void onInitialize(java.nio.file.Path configDir) {
         PotatoConfig.init(configDir);
+        SelfTest.runIfRequested();
         LOGGER.info("[Potato PvP] loaded - particles: {}, textures: {}, animations: {}",
                 PotatoConfig.particles(), PotatoConfig.textures(), PotatoConfig.animations());
     }

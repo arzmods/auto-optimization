@@ -209,6 +209,10 @@ jobs:
           grep -iE "^.*(FATAL|/ERROR\]|Caused by)" "$LOG" | head -30 || echo "(none)"
 
           echo
+          echo "===== self-test: the real logic against the real 26.4 classes ====="
+          grep "SELFTEST" "$LOG" | sed -E 's/^.*SELFTEST/SELFTEST/' || echo "(self-test did not run)"
+
+          echo
           echo "===== proof each hook attached: this mod's code inside the transformed classes ====="
           OUT=$(find . -type d -name .mixin.out 2>/dev/null | head -1)
           if [ -z "$OUT" ]; then echo "(no .mixin.out - export did not run)"; else

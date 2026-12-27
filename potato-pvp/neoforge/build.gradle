@@ -38,6 +38,8 @@ neoForge {
             // smoke test can disassemble them and check this mod's code is
             // really inside - proof a hook attached, not an inference.
             systemProperty 'mixin.debug.export', 'true'
+            // Runs SelfTest at startup. Development only - players never set it.
+            systemProperty 'potatopvp.selftest', 'true'
         }
     }
 }
