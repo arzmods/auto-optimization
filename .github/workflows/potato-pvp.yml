@@ -271,6 +271,22 @@ jobs:
         working-directory: potato-pvp/fabric
         run: gradle build --no-daemon
 
+      - name: Inspect the jar that was just built
+        working-directory: potato-pvp/fabric
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -vE -- '-(sources|dev|dev-shadow)\.jar$' | head -1)
+          echo "jar: $JAR ($(stat -c %s "$JAR") bytes)"
+          echo "--- files ---"; unzip -l "$JAR" | awk '{print $4}' | grep -E '\.(class|json|toml|mcmeta|MF)$' | sort
+          echo "--- metadata ---"; unzip -p "$JAR" fabric.mod.json 2>/dev/null
+          echo; echo "--- mixins ---"; unzip -p "$JAR" potatopvp.mixins.json
+          echo "--- lang ---"; unzip -p "$JAR" assets/potatopvp/lang/en_us.json
+          echo "--- manifest ---"; unzip -p "$JAR" META-INF/MANIFEST.MF
+          echo "--- crystal texture match ---"
+          T=$(mktemp -d); unzip -q "$JAR" -d "$T"
+          javap -p -v "$T/com/arzmods/potatopvp/client/PotatoTextures.class" | grep -E "Utf8 +(entity/end_crystal|end_crystal)$"
+          echo "--- class file versions ---"
+          for c in $(find "$T" -name '*.class'); do od -An -j6 -N2 -tu1 "$c" | awk '{print $1*256+$2}'; done | sort | uniq -c
+
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -300,6 +316,22 @@ jobs:
       - name: Build
         working-directory: potato-pvp/neoforge
         run: gradle build --no-daemon
+
+      - name: Inspect the jar that was just built
+        working-directory: potato-pvp/neoforge
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -vE -- '-(sources|dev|dev-shadow)\.jar$' | head -1)
+          echo "jar: $JAR ($(stat -c %s "$JAR") bytes)"
+          echo "--- files ---"; unzip -l "$JAR" | awk '{print $4}' | grep -E '\.(class|json|toml|mcmeta|MF)$' | sort
+          echo "--- metadata ---"; unzip -p "$JAR" META-INF/neoforge.mods.toml 2>/dev/null
+          echo; echo "--- mixins ---"; unzip -p "$JAR" potatopvp.mixins.json
+          echo "--- lang ---"; unzip -p "$JAR" assets/potatopvp/lang/en_us.json
+          echo "--- manifest ---"; unzip -p "$JAR" META-INF/MANIFEST.MF
+          echo "--- crystal texture match ---"
+          T=$(mktemp -d); unzip -q "$JAR" -d "$T"
+          javap -p -v "$T/com/arzmods/potatopvp/client/PotatoTextures.class" | grep -E "Utf8 +(entity/end_crystal|end_crystal)$"
+          echo "--- class file versions ---"
+          for c in $(find "$T" -name '*.class'); do od -An -j6 -N2 -tu1 "$c" | awk '{print $1*256+$2}'; done | sort | uniq -c
 
       - uses: actions/upload-artifact@v4
         if: success()
